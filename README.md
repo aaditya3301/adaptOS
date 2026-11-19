@@ -24,6 +24,12 @@ Each dataset is pinned to a source revision, cleaned, split into `train / eval /
 versioned by content hash in MLflow. A held-out slice per task (`drift_train / drift_eval`)
 simulates a new kind of request for the retraining demo.
 
+Adapters use LoRA (r=8, attention projections): plain LoRA on CPU, or QLoRA (4-bit base) on a
+GPU. `scripts/aws_gpu_train.sh --adapter all` trains on a temporary AWS T4 instance (~1 min per
+adapter) and logs into the local MLflow through an SSH tunnel; the instance is terminated
+afterwards. Each run logs parameters, loss curves, system metrics, the dataset version and the
+base-model revision, and registers a new version of `adaptos-adapter-<task>`.
+
 ## Quickstart
 
 ```bash
@@ -33,6 +39,7 @@ python tasks.py install
 python tasks.py test
 python tasks.py up
 python tasks.py data            # build datasets and register them in MLflow
+python tasks.py train           # train LoRA adapters and register them in MLflow
 ```
 
 | Service | URL |
@@ -56,7 +63,7 @@ tests/
 
 - [x] Project setup, Docker stack, CI
 - [x] Data pipeline
-- [ ] Adapter training + MLflow registry
+- [x] Adapter training + MLflow registry
 - [ ] Evaluation and promotion gate
 - [ ] Router
 - [ ] Multi-adapter serving
