@@ -90,6 +90,39 @@ curl -X POST localhost:8000/chat -H "Content-Type: application/json" \
   -d '{"message": "A tray holds 12 muffins. How many muffins are on 7 trays?"}'
 ```
 
+## Monitoring
+
+Live answers have no reference, so each adapter is watched through two signals over a rolling
+window of its last 50 requests (live version only):
+
+- **Online quality:** reference-free checks. For `sql`, the query runs on the schema and uses an
+  aggregate when the question asks for one. For `summarize`, the length fits the conversation
+  and only real speakers appear. For `math`, there is a final answer and every `a op b = c` step
+  is correct. A thumbs up or down from the user overrides the score.
+- **Input drift:** a few interpretable request features per task (question asks for an aggregate,
+  number of turns, length...). Drift is the largest shift of a feature's window mean from the
+  live version's training data, in training standard deviations. The reference is saved with
+  every adapter version, so retraining on new data moves it too.
+
+Both were calibrated on the Phase 3 outputs (normal golden set vs held-out drift slice):
+
+| Adapter | Online quality: normal → drift | Feature drift: normal p99 → drift |
+|---|---|---|
+| `sql` | 0.93 → 0.68 | 0.36 → 2.81 (asks for an aggregate) |
+| `summarize` | 0.90 → 0.87 | 0.37 → 2.52 (turns) |
+| `math` | 0.87 → 0.79 | 0.45 → 0.86 (length) |
+
+Sentence-embedding distance was also tested as a drift signal; it did not separate drifted
+from normal requests, so it is not used. An adapter is in **alert** when its window has at
+least 30 requests and quality < `quality_min` or drift > `drift_max` (`configs/monitor.yaml`).
+`GET /monitoring` shows the state; Prometheus fires `AdapterDegraded`, and the Grafana
+dashboard plots quality and drift against their thresholds.
+
+```bash
+python scripts/simulate_traffic.py --task sql --split golden --n 35       # normal traffic
+python scripts/simulate_traffic.py --task sql --split drift_eval --n 35   # the new kind
+```
+
 ## Quickstart
 
 ```bash
@@ -129,5 +162,5 @@ tests/
 - [x] Evaluation and promotion gate
 - [x] Router
 - [x] Multi-adapter serving
-- [ ] Monitoring and drift detection
+- [x] Monitoring and drift detection
 - [ ] Automatic retraining

@@ -102,7 +102,7 @@ def env(tmp_path, monkeypatch):
         app_cfg, settings, engine_factory=lambda: engine, embed_factory=lambda m, r: keyword_embed
     )
     store = RequestStore(settings.database_url)
-    app = create_app(settings, manager=manager, store=store, load_models=False)
+    app = create_app(settings, manager=manager, store=store, load_models=False, monitor_loop=False)
     with TestClient(app) as client:
         yield SimpleNamespace(
             client=client, manager=manager, engine=engine, registry=fake, store=store,
@@ -253,3 +253,24 @@ def test_metrics(ready):
     assert 'adaptos_routed_requests_total{adapter="sql",reason="adapter"}' in text
     assert 'adaptos_live_model_version{model="sql"}' in text
     assert 'adaptos_http_requests_total{method="POST",path="/chat",status="200"}' in text
+
+
+# -------------------------------------------------------------------- monitoring
+def test_chat_returns_and_stores_quality(ready):
+    body = ready.client.post("/chat", json={"message": SQL}).json()
+    # FakeEngine answers are not SQL -> the online check scores them 0.0
+    assert body["quality"] == 0.0
+    row = ready.store.get(body["request_id"])
+    assert row["quality_score"] == 0.0 and '"valid_sql": false' in row["quality_checks"]
+    assert ready.client.post("/chat", json={"message": "hi"}).json()["quality"] is None
+
+
+def test_monitoring_endpoint(ready):
+    for _ in range(3):
+        ready.client.post("/chat", json={"message": SQL})
+    body = ready.client.get("/monitoring").json()
+    sql = body["adapters"]["sql"]
+    assert sql["version"] == "1" and sql["samples"] == 3
+    assert sql["status"] in ("insufficient_data", "no_reference")
+    assert sql["thresholds"] == {"quality_min": 0.8, "drift_max": 1.0}
+    assert "adaptos_window_samples" in ready.client.get("/metrics").text
