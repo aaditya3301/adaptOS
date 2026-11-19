@@ -16,6 +16,8 @@ dependencies = [
     "uvicorn[standard]>=0.32",
     "prometheus-client>=0.21",
     "mlflow-skinny>=3.1",
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.2",
 ]
 
 [project.optional-dependencies]

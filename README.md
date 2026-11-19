@@ -67,6 +67,29 @@ Latency is about 27 ms per request on CPU. The 0.6 threshold was chosen by measu
 it to 0.8 lowers accuracy on real requests by 0.6% while catching few extra vague requests
 ("help me with my homework" still reaches an adapter).
 
+## Serving
+
+The gateway keeps one base model (bfloat16 on CPU, ~1 GB) in memory with the champion version of
+each adapter on top, and follows the `champion` aliases in the MLflow registry.
+
+| Endpoint | |
+|---|---|
+| `POST /chat` | route and answer: `{"message": "...", "adapter": null}` (`adapter` can force a task or `"base"`) |
+| `POST /feedback` | `{"request_id": "...", "rating": "up" \| "down", "correction": "..."}` |
+| `GET /models` | live router and adapter versions |
+| `POST /admin/reload` | hot-swap to the registry's current champions (`X-Admin-Token` header) |
+| `POST /admin/rollback` | `{"model": "sql"}`: switch back to the previous version |
+| `GET /ready`, `/metrics` | readiness (models, MLflow, database) and Prometheus metrics |
+
+A hot-swap loads the new version next to the old one and switches traffic before unloading the
+old one, so the gateway never restarts. Every request is logged to Postgres with the adapter
+version, router version, routing confidence, latency and feedback; these logs feed monitoring.
+
+```bash
+curl -X POST localhost:8000/chat -H "Content-Type: application/json" \
+  -d '{"message": "A tray holds 12 muffins. How many muffins are on 7 trays?"}'
+```
+
 ## Quickstart
 
 ```bash
@@ -105,6 +128,6 @@ tests/
 - [x] Adapter training + MLflow registry
 - [x] Evaluation and promotion gate
 - [x] Router
-- [ ] Multi-adapter serving
+- [x] Multi-adapter serving
 - [ ] Monitoring and drift detection
 - [ ] Automatic retraining

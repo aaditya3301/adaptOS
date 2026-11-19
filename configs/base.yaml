@@ -20,6 +20,12 @@ backends:
 mlflow:
   experiment_prefix: adaptos
 
+serving:
+  dtype: bfloat16          # measured on CPU: faster than float32 and ~40% less memory
+  num_threads: 6
+  base_max_new_tokens: 256 # for requests answered by the plain base model
+  max_input_chars: 8000
+
 router:
   embedding_model: sentence-transformers/all-MiniLM-L6-v2
   embedding_revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41

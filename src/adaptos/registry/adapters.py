@@ -117,6 +117,19 @@ def rollback(name: str, tracking_uri: str | None = None) -> tuple[str, str]:
     return previous.version, champion.version
 
 
+def cached_download(cache_root: Path, name: str, version: str, tracking_uri: str) -> Path:
+    """Download a registered version once into ``cache_root`` and reuse it afterwards.
+
+    Returns the directory that holds the model files (adapter_config.json or router.json).
+    """
+    dst = cache_root / name / f"v{version}"
+    for marker in ("adapter_config.json", "router.json"):
+        found = list(dst.rglob(marker))
+        if found:
+            return found[0].parent
+    return download_adapter(name, str(version), dst, tracking_uri)
+
+
 def download_adapter(name: str, ref: str, dst: Path, tracking_uri: str | None = None) -> Path:
     """Download an adapter version's files into ``dst``; returns the adapter directory."""
     import mlflow
