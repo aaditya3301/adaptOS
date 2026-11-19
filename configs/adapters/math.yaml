@@ -34,3 +34,6 @@ evaluation:
   primary_metric: answer_accuracy   # final numeric answer matches the reference
   min_score: 0.15
   promotion_min_delta: 0.01
+
+generation:
+  max_new_tokens: 256

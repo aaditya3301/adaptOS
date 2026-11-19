@@ -31,3 +31,6 @@ evaluation:
   primary_metric: execution_match   # generated SQL returns the same rows as the reference
   min_score: 0.30                   # absolute floor a version must reach to be promoted
   promotion_min_delta: 0.01         # must beat the current champion by at least this much
+
+generation:
+  max_new_tokens: 96

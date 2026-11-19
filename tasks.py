@@ -24,6 +24,10 @@ TASKS: dict[str, tuple[str, list[list[str]]]] = {
         "Train all adapters and register them in MLflow",
         [[PY, "-m", "adaptos.training.train_adapter", "--adapter", "all"]],
     ),
+    "evaluate": (
+        "Evaluate the newest adapter versions and run the promotion gate",
+        [[PY, "-m", "adaptos.evaluation.evaluate", "--adapter", "all"]],
+    ),
     "data": (
         "Build all datasets and register them in MLflow",
         [[PY, "-m", "adaptos.data.pipeline", "--task", "all"]],

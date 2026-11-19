@@ -109,9 +109,20 @@ class TrainingConfig(BaseModel):
 
 
 class EvaluationConfig(BaseModel):
+    """Promotion gate. A candidate becomes champion only if it:
+    - reaches ``min_score`` on the golden set,
+    - does not drop more than ``max_regression`` below the champion on the golden set, and
+    - beats the champion by ``promotion_min_delta`` on the golden set OR on the drift set.
+    """
+
     primary_metric: str
     min_score: float = Field(ge=0.0, le=1.0)
     promotion_min_delta: float = Field(ge=0.0)
+    max_regression: float = Field(default=0.02, ge=0.0)
+
+
+class GenerationConfig(BaseModel):
+    max_new_tokens: int = Field(default=128, gt=0)
 
 
 class AdapterConfig(BaseModel):
@@ -122,6 +133,7 @@ class AdapterConfig(BaseModel):
     lora: LoraConfig
     training: TrainingConfig
     evaluation: EvaluationConfig
+    generation: GenerationConfig = Field(default_factory=GenerationConfig)
 
 
 class AdapterThresholds(BaseModel):
