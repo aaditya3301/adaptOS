@@ -1,0 +1,18 @@
+# Online monitoring and retraining-trigger settings.
+
+check_interval_seconds: 60      # how often the controller evaluates the rolling windows
+window_size: 50                 # number of recent requests per adapter in the rolling window
+min_samples: 20                 # do not judge an adapter on fewer requests than this
+retrain_cooldown_minutes: 30    # never retrain the same adapter twice within this period
+
+# Per-adapter triggers: retrain when rolling quality < quality_min OR input drift > drift_max.
+thresholds:
+  sql:
+    quality_min: 0.60
+    drift_max: 0.35
+  summarize:
+    quality_min: 0.55
+    drift_max: 0.35
+  math:
+    quality_min: 0.50
+    drift_max: 0.35
