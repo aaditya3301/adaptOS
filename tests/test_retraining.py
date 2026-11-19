@@ -109,6 +109,7 @@ def controller(monkeypatch, tmp_path):
     c.app = load_config(REPO_ROOT / "configs")
     c.settings = Settings(artifacts_dir=tmp_path, mlflow_tracking_uri="http://x", admin_token="t")
     c.executor, c.http, c.run_command, c.clock = "local", http, run_command, lambda: 1_000_000.0
+    c.ignore_cooldown = False
     c.client = FakeClient()
     c.experiment = SimpleNamespace(experiment_id="1")
     run = SimpleNamespace(info=SimpleNamespace(run_id="run123"))
@@ -173,3 +174,12 @@ def test_aws_command_uses_gpu_script():
     assert cmd[1].endswith("aws_gpu_run.sh")
     assert cmd[2] == ("adaptos.retraining.pipeline --task sql --device cuda --backend qlora "
                       "--parent-run-id abc")  # fmt: skip
+
+
+def test_ignore_cooldown_still_respects_daily_cap(controller):
+    now_ms = 1_000_000_000
+    controller.c.ignore_cooldown = True
+    controller.c.client.runs = [SimpleNamespace(task="sql", start_ms=now_ms - 60_000)]
+    assert controller.c.check()[0]["action"] == "promoted"  # cooldown skipped
+    controller.c.client.runs = [SimpleNamespace(task="sql", start_ms=now_ms - 60_000)] * 3
+    assert "runs in 24h" in controller.c.check()[0]["reason"]

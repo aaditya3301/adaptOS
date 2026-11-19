@@ -274,3 +274,18 @@ def test_monitoring_endpoint(ready):
     assert sql["status"] in ("insufficient_data", "no_reference")
     assert sql["thresholds"] == {"quality_min": 0.8, "drift_max": 1.0}
     assert "adaptos_window_samples" in ready.client.get("/metrics").text
+
+
+def test_redeployed_version_is_judged_only_on_new_traffic(ready):
+    for _ in range(3):
+        ready.client.post("/chat", json={"message": SQL})
+    assert ready.client.get("/monitoring").json()["adapters"]["sql"]["samples"] == 3
+    # v2 goes live, then we roll back to v1: v1's earlier requests no longer count
+    ready.registry.champion["adaptos-adapter-sql"] = "2"
+    ready.registry.previous["adaptos-adapter-sql"] = "1"
+    ready.client.post("/admin/reload", json={"model": "sql"}, headers=ADMIN)
+    ready.client.post("/admin/rollback", json={"model": "sql"}, headers=ADMIN)
+    sql = ready.client.get("/monitoring").json()["adapters"]["sql"]
+    assert sql["version"] == "1" and sql["samples"] == 0
+    ready.client.post("/chat", json={"message": SQL})
+    assert ready.client.get("/monitoring").json()["adapters"]["sql"]["samples"] == 1

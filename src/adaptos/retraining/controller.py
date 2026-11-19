@@ -81,11 +81,13 @@ class Controller:
         http: Callable[..., Any] = http_json,
         run_command: Callable[[list[str], Path], int] | None = None,
         clock: Callable[[], float] = time.time,
+        ignore_cooldown: bool = False,
     ):
         import mlflow
 
         self.app, self.settings = app, settings
         self.executor = executor or app.retraining.executor
+        self.ignore_cooldown = ignore_cooldown
         self.http = http
         self.run_command = run_command or self._run_logged
         self.clock = clock
@@ -105,9 +107,12 @@ class Controller:
         )
 
     def allowed(self, task: str) -> tuple[bool, str]:
-        """Cooldown and daily cap stop a persistent alert from retraining in a loop."""
+        """Cooldown and daily cap stop a persistent alert from retraining in a loop.
+
+        ``ignore_cooldown`` (demos) skips the cooldown; the daily cap always applies.
+        """
         cooldown = self.app.monitor.retrain_cooldown_minutes * 60
-        if self.recent_runs(task, cooldown):
+        if not self.ignore_cooldown and self.recent_runs(task, cooldown):
             return False, f"retrained less than {self.app.monitor.retrain_cooldown_minutes} min ago"
         if len(self.recent_runs(task, DAY_SECONDS)) >= self.app.retraining.max_runs_per_day:
             return False, f"reached {self.app.retraining.max_runs_per_day} runs in 24h"
@@ -225,8 +230,16 @@ def main(argv: Sequence[str] | None = None) -> None:
     p = argparse.ArgumentParser(description="Watch adapter health and retrain on alerts")
     p.add_argument("--once", action="store_true", help="run a single check and exit")
     p.add_argument("--executor", choices=["local", "aws"], help="override retraining.executor")
+    p.add_argument(
+        "--ignore-cooldown", action="store_true", help="skip the cooldown (daily cap still applies)"
+    )
     args = p.parse_args(argv)
-    controller = Controller(load_config(settings.config_dir), settings, executor=args.executor)
+    controller = Controller(
+        load_config(settings.config_dir),
+        settings,
+        executor=args.executor,
+        ignore_cooldown=args.ignore_cooldown,
+    )
     if args.once:
         print(json.dumps(controller.check(), indent=2, default=str))
     else:

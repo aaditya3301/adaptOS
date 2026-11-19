@@ -12,6 +12,7 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -57,6 +58,9 @@ class ModelManager:
         self.live: dict[str, str] = {}  # model ("router" or task) -> registry version
         self.engine_names: dict[str, str] = {}  # task -> adapter name inside the engine
         self.references: dict[str, dict] = {}  # task -> drift reference of the live version
+        # When a version was (re)deployed by a swap or rollback. The monitor judges it only on
+        # traffic since then, so a rolled-back version is not blamed for its old history.
+        self.live_since: dict[str, datetime] = {}
         self.ready = False
         self.error: str | None = None
         self._lock = threading.Lock()  # one reload/rollback at a time
@@ -131,6 +135,10 @@ class ModelManager:
             else:
                 self.references[model] = reference
         self.live[model] = champ.version
+        if old is None:
+            self.live_since.pop(model, None)  # first load: the version's whole history counts
+        else:
+            self.live_since[model] = datetime.now(UTC)
         LIVE_VERSION.labels(model).set(int(champ.version))
         MODEL_SWAPS.labels(model, "load" if old is None else "swap").inc()
         logger.info("%s: serving v%s (was %s)", model, champ.version, old)

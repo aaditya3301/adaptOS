@@ -126,7 +126,9 @@ def create_app(
     known_models = {ROUTER, *config.adapters}
     monitor = Monitor(
         config.monitor,
-        recent=lambda adapter, version, limit: store.recent(adapter, version, limit),
+        recent=lambda adapter, version, limit: store.recent(
+            adapter, version, limit, since=manager.live_since.get(adapter)
+        ),
         live=lambda: {m: v for m, v in manager.live.items() if m != ROUTER},
         reference=lambda adapter: manager.references.get(adapter),
     )
