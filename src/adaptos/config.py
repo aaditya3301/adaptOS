@@ -57,10 +57,24 @@ class MLflowConfig(BaseModel):
     experiment_prefix: str = "adaptos"
 
 
+class OtherDatasetConfig(BaseModel):
+    hf_id: str
+    revision: str = Field(min_length=7)
+    exclude_categories: list[str] = Field(default_factory=list)
+    train_size: int = Field(gt=0)
+    eval_size: int = Field(gt=0)
+    test_size: int = Field(gt=0)
+    seed: int = 42
+
+
 class RouterConfig(BaseModel):
     embedding_model: str
+    embedding_revision: str = Field(min_length=7)
     registered_model: str
     confidence_threshold: float = Field(ge=0.0, le=1.0)
+    min_accuracy: float = Field(default=0.95, ge=0.0, le=1.0)
+    strip_instruction_prob: float = Field(default=0.5, ge=0.0, le=1.0)
+    other_dataset: OtherDatasetConfig
 
 
 class DriftConfig(BaseModel):

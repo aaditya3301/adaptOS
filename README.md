@@ -49,6 +49,24 @@ The adapters have never seen their drift slice, which makes them weaker there. T
 adapter, trained without aggregation queries, does even worse than the base model on them.
 That gap is what monitoring detects and retraining fixes.
 
+## Router
+
+Each request is embedded with `all-MiniLM-L6-v2` and classified by a logistic regression into
+`sql`, `summarize`, `math` or `other`. General requests (`other`, from Dolly-15k) and
+low-confidence ones (< 0.6) go to the plain base model. The router is versioned, gated
+(test accuracy ≥ 0.95) and promoted in the MLflow registry like the adapters, and is stored as
+plain JSON weights.
+
+| Router v1 | Accuracy |
+|---|---|
+| Test set (4 classes) | 99.8% |
+| Drift requests (must keep their task) | 100% |
+| Summaries without the instruction prefix | 98.0% |
+
+Latency is about 27 ms per request on CPU. The 0.6 threshold was chosen by measurement: raising
+it to 0.8 lowers accuracy on real requests by 0.6% while catching few extra vague requests
+("help me with my homework" still reaches an adapter).
+
 ## Quickstart
 
 ```bash
@@ -60,6 +78,7 @@ python tasks.py up
 python tasks.py data            # build datasets and register them in MLflow
 python tasks.py train           # train LoRA adapters and register them in MLflow
 python tasks.py evaluate        # evaluate newest versions and run the promotion gate
+python tasks.py router          # train and register the request router
 ```
 
 | Service | URL |
@@ -85,7 +104,7 @@ tests/
 - [x] Data pipeline
 - [x] Adapter training + MLflow registry
 - [x] Evaluation and promotion gate
-- [ ] Router
+- [x] Router
 - [ ] Multi-adapter serving
 - [ ] Monitoring and drift detection
 - [ ] Automatic retraining

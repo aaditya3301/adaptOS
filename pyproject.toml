@@ -31,6 +31,11 @@ train = [
     "safetensors>=0.4",
     "psutil>=5.9",
 ]
+router = [
+    "numpy>=1.26",
+    "sentence-transformers>=3.0",
+    "scikit-learn>=1.5",
+]
 gpu = [
     "bitsandbytes>=0.45",   # 4-bit quantization for QLoRA (NVIDIA GPU only)
     "nvidia-ml-py>=12.0",   # GPU utilization in MLflow system metrics
