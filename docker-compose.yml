@@ -40,6 +40,7 @@ services:
     command: >
       sh -c "mlflow server
       --host 0.0.0.0 --port 5000 --workers 1
+      --uvicorn-opts '--timeout-keep-alive 120'
       --backend-store-uri postgresql+psycopg2://$${POSTGRES_USER}:$${POSTGRES_PASSWORD}@postgres:5432/mlflow
       --artifacts-destination /mlartifacts
       --serve-artifacts

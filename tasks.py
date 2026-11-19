@@ -18,7 +18,11 @@ ENV = {**os.environ, "PYTHONUTF8": "1", "MLFLOW_DISABLE_AGENT_HINT": "1"}
 TASKS: dict[str, tuple[str, list[list[str]]]] = {
     "install": (
         "Install the project with dev tools",
-        [[PY, "-m", "pip", "install", "-e", ".[dev]"]],
+        [[PY, "-m", "pip", "install", "-e", ".[dev,data]"]],
+    ),
+    "data": (
+        "Build all datasets and register them in MLflow",
+        [[PY, "-m", "adaptos.data.pipeline", "--task", "all"]],
     ),
     "lint": (
         "Run ruff lint + format check",

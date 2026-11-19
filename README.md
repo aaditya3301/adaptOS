@@ -20,6 +20,10 @@ Base model: `Qwen/Qwen2.5-0.5B-Instruct`. Runs fully on CPU.
 | `summarize` | `knkarthick/dialogsum` | ROUGE-L |
 | `math` | `openai/gsm8k` | answer accuracy |
 
+Each dataset is pinned to a source revision, cleaned, split into `train / eval / golden`, and
+versioned by content hash in MLflow. A held-out slice per task (`drift_train / drift_eval`)
+simulates a new kind of request for the retraining demo.
+
 ## Quickstart
 
 ```bash
@@ -28,6 +32,7 @@ python -m venv .venv
 python tasks.py install
 python tasks.py test
 python tasks.py up
+python tasks.py data            # build datasets and register them in MLflow
 ```
 
 | Service | URL |
@@ -50,7 +55,7 @@ tests/
 ## Roadmap
 
 - [x] Project setup, Docker stack, CI
-- [ ] Data pipeline
+- [x] Data pipeline
 - [ ] Adapter training + MLflow registry
 - [ ] Evaluation and promotion gate
 - [ ] Router
