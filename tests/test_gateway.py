@@ -289,3 +289,16 @@ def test_redeployed_version_is_judged_only_on_new_traffic(ready):
     assert sql["version"] == "1" and sql["samples"] == 0
     ready.client.post("/chat", json={"message": SQL})
     assert ready.client.get("/monitoring").json()["adapters"]["sql"]["samples"] == 1
+
+
+def test_forced_reload_restarts_the_window_of_an_unchanged_version(ready):
+    for _ in range(2):
+        ready.client.post("/chat", json={"message": SQL})
+    assert (
+        ready.client.post("/admin/reload", json={"model": "sql"}, headers=ADMIN).json()["changes"]
+        == []
+    )
+    r = ready.client.post("/admin/reload", json={"model": "sql", "force": True}, headers=ADMIN)
+    assert r.json()["changes"] == [{"model": "sql", "from": "1", "to": "1", "window_reset": True}]
+    assert "sql@v1" in ready.engine.adapters  # weights untouched
+    assert ready.client.get("/monitoring").json()["adapters"]["sql"]["samples"] == 0

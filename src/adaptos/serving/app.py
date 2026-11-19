@@ -89,6 +89,9 @@ class FeedbackRequest(BaseModel):
 
 class ModelRequest(BaseModel):
     model: str | None = Field(default=None, description="'router', a task name, or all")
+    force: bool = Field(
+        default=False, description="reload: redeploy unchanged versions (restarts monitoring)"
+    )
 
 
 def _mlflow_reachable(tracking_uri: str, timeout: float = 2.0) -> bool:
@@ -279,7 +282,7 @@ def create_app(
     def admin_reload(req: ModelRequest) -> dict:
         if req.model is not None and req.model not in known_models:
             raise HTTPException(422, f"unknown model '{req.model}'")
-        return {"changes": manager.reload(req.model), "live": manager.live}
+        return {"changes": manager.reload(req.model, force=req.force), "live": manager.live}
 
     @app.post("/admin/rollback", dependencies=[Depends(require_admin), Depends(require_ready)])
     def admin_rollback(req: ModelRequest) -> dict:

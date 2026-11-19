@@ -36,7 +36,8 @@ done
 
 cd "$(git rev-parse --show-toplevel)"
 MLFLOW_VERSION=$(sed -n 's/.*mlflow==\([0-9.]*\).*/\1/p' docker/mlflow.Dockerfile)
-GIT_COMMIT="$(git rev-parse HEAD)$([ -n "$(git status --porcelain)" ] && echo -dirty)"
+GIT_COMMIT="$(git rev-parse HEAD)"
+if [ -n "$(git status --porcelain)" ]; then GIT_COMMIT+="-dirty"; fi
 log() { echo "[aws-gpu] $*"; }
 
 curl -sf http://localhost:5000/health >/dev/null || { log "MLflow is not running; run: python tasks.py up"; exit 1; }

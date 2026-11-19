@@ -95,8 +95,12 @@ class ModelManager:
             self.error = f"{type(e).__name__}: {e}"
             logger.exception("model loading failed")
 
-    def _sync(self, model: str) -> dict[str, Any] | None:
-        """Bring one model in line with its registry champion. Returns the change, if any."""
+    def _sync(self, model: str, force: bool = False) -> dict[str, Any] | None:
+        """Bring one model in line with its registry champion. Returns the change, if any.
+
+        ``force`` redeploys an unchanged champion: weights stay loaded, but its monitoring
+        window restarts (e.g. before a demo, or after fixing an upstream data problem).
+        """
         uri = self.settings.mlflow_tracking_uri
         name = self._registered_name(model)
         champ = registry.get_alias_version(name, registry.CHAMPION, uri)
@@ -110,7 +114,12 @@ class ModelManager:
             self.live.pop(model, None)
             return None if old is None else {"model": model, "from": old, "to": None}
         if old == champ.version:
-            return None
+            if not force:
+                return None
+            self.live_since[model] = datetime.now(UTC)
+            MODEL_SWAPS.labels(model, "redeploy").inc()
+            logger.info("%s: v%s redeployed, monitoring window restarted", model, old)
+            return {"model": model, "from": old, "to": old, "window_reset": True}
 
         path = registry.cached_download(self._cache(), name, champ.version, uri)
         if model == ROUTER:
@@ -161,11 +170,11 @@ class ModelManager:
                 return None
         return reference
 
-    def reload(self, model: str | None = None) -> list[dict[str, Any]]:
+    def reload(self, model: str | None = None, force: bool = False) -> list[dict[str, Any]]:
         """Follow the registry: hot-swap every model (or one) whose champion changed."""
         models = [model] if model else [ROUTER, *sorted(self.app.adapters)]
         with self._lock:
-            return [c for m in models if (c := self._sync(m)) is not None]
+            return [c for m in models if (c := self._sync(m, force)) is not None]
 
     def rollback(self, model: str) -> list[dict[str, Any]]:
         """Point the champion alias back to the previous version, then hot-swap to it."""
