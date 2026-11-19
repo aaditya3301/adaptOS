@@ -123,6 +123,34 @@ python scripts/simulate_traffic.py --task sql --split golden --n 35       # norm
 python scripts/simulate_traffic.py --task sql --split drift_eval --n 35   # the new kind
 ```
 
+## Automatic retraining
+
+`python tasks.py controller` watches `GET /monitoring`. When an adapter is in alert (and was not
+retrained within the cooldown or more than 3 times in 24 h), the controller:
+
+1. opens a run in the MLflow experiment `adaptos-retraining` recording the trigger reason;
+2. retrains the adapter, locally or on a temporary AWS GPU (`retraining.executor`). It
+   warm-starts from the champion and trains on the new labeled data plus validated user
+   corrections, replaying as many original examples so the adapter keeps its old skills;
+3. evaluates the candidate against the champion on the golden and drift sets and applies the gate;
+4. if promoted, calls `POST /admin/reload`, so the gateway hot-swaps to the new version.
+
+Since the monitor only counts the live version's traffic, and the new version's drift reference
+includes the new kind of request, the alert clears on its own.
+
+Observed run (sql, triggered by drifted aggregation traffic, 6.8 min on an AWS T4):
+
+| | Before (v1) | After retraining (v3) |
+|---|---|---|
+| Trigger | quality 0.776 < 0.80, drift 1.86 > 1.0 | |
+| Golden set (execution match) | 0.70 | **0.80** |
+| Drift slice (execution match) | 0.18 | **0.47** |
+| Same drifted traffic: window quality / drift / status | 0.78 / 1.86 / ALERT | **0.95 / 0.74 / ok** |
+
+```bash
+python -m adaptos.retraining.controller --once --executor aws   # one check, retrain on AWS
+```
+
 ## Quickstart
 
 ```bash
@@ -163,4 +191,4 @@ tests/
 - [x] Router
 - [x] Multi-adapter serving
 - [x] Monitoring and drift detection
-- [ ] Automatic retraining
+- [x] Automatic retraining

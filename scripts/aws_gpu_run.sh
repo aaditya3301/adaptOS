@@ -95,10 +95,13 @@ git ls-files -co --exclude-standard | tar -czf - -T - \
   && pip uninstall -q -y mlflow mlflow-skinny && pip install -q 'mlflow-skinny==$MLFLOW_VERSION'" \
   2>&1 | grep -viE 'warning|notice|dependency (resolver|conflicts)|requires pyarrow' || true
 
-# --- Data + requested steps, logging into the local MLflow through the reverse tunnel
-"${SSH[@]}" -o ExitOnForwardFailure=yes -R 5000:localhost:5000 \
+# --- Data + requested steps. Reverse tunnels give the instance the local MLflow (5000) and the
+# request log in Postgres (5432, read for user corrections), without exposing either publicly.
+DB_URL="postgresql://${POSTGRES_USER:-adaptos}:${POSTGRES_PASSWORD:-adaptos}@localhost:5432/adaptos"
+"${SSH[@]}" -o ExitOnForwardFailure=yes -R 5000:localhost:5000 -R 5432:localhost:5432 \
   "source /opt/pytorch/bin/activate && cd adaptos \
    && export PYTHONUTF8=1 MLFLOW_DISABLE_AGENT_HINT=1 \
-      ADAPTOS_MLFLOW_TRACKING_URI=http://localhost:5000 ADAPTOS_GIT_COMMIT=$GIT_COMMIT \
+      ADAPTOS_MLFLOW_TRACKING_URI=http://localhost:5000 ADAPTOS_DATABASE_URL=$DB_URL \
+      ADAPTOS_GIT_COMMIT=$GIT_COMMIT \
    && python -m adaptos.data.pipeline --task all $COMMANDS"
 log "all steps finished"

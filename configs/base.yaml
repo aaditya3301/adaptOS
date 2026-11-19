@@ -20,6 +20,16 @@ backends:
 mlflow:
   experiment_prefix: adaptos
 
+retraining:
+  executor: local          # local | aws (aws launches a temporary GPU instance per run)
+  warm_start: true         # continue from the champion adapter instead of starting over
+  new_data_splits: [drift_train]  # freshly labeled data for the new kind of request
+  replay_ratio: 1.0        # old training examples replayed per new example (rehearsal),
+                           # so the adapter does not forget what it already does well
+  epochs: 2
+  max_runs_per_day: 3      # hard cap per adapter, on top of the cooldown in monitor.yaml
+  gateway_url: http://localhost:8000
+
 serving:
   dtype: bfloat16          # measured on CPU: faster than float32 and ~40% less memory
   num_threads: 6
