@@ -7,7 +7,8 @@ adapter when it degrades.
 **Pipeline:** fine-tuning → MLflow versioning → evaluation → deployment → monitoring → retraining
 
 New here? Start with the plain-language [OVERVIEW.md](OVERVIEW.md). To show it by hand, follow
-[docs/MANUAL_WALKTHROUGH.md](docs/MANUAL_WALKTHROUGH.md).
+[docs/MANUAL_WALKTHROUGH.md](docs/MANUAL_WALKTHROUGH.md). To set it up on another laptop, see
+[docs/SETUP_NEW_LAPTOP.md](docs/SETUP_NEW_LAPTOP.md).
 
 ```mermaid
 flowchart LR
