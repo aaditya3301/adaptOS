@@ -122,9 +122,8 @@ ADMIN = {"X-Admin-Token": "secret"}
 
 
 # ------------------------------------------------------------------------ status
-def test_health_and_info(env):
+def test_health(env):
     assert env.client.get("/health").json() == {"status": "ok"}
-    assert set(env.client.get("/info").json()["adapters"]) == {"sql", "summarize", "math"}
 
 
 def test_chat_is_unavailable_until_models_load(env):

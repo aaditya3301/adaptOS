@@ -1,8 +1,8 @@
 """Guided end-to-end demo of AdaptOS on the running stack.
 
-    python scripts/demo.py                    # retrain on the local CPU (slow, free)
-    python scripts/demo.py --executor aws     # retrain on a temporary AWS GPU (~$0.10)
+    python scripts/demo.py                    # full demo, pausing between steps
     python scripts/demo.py --yes              # no pauses between steps
+    python scripts/demo.py --no-retrain       # stop at the drift alert
 
 Story: the switchboard routes requests to the right adapter -> normal traffic is healthy ->
 a new kind of request arrives (drift) -> the monitor raises an alert -> the controller
@@ -153,19 +153,17 @@ class Demo:
             print("  (no alert yet: send more drifted traffic or lower --n-normal)")
         if self.args.no_retrain:
             print("\n  --no-retrain: stopping here. Run the controller to heal it:")
-            print("  python -m adaptos.retraining.controller --once --executor aws")
+            print("  python -m adaptos.retraining.controller --once")
             return
 
         self.step(
             "Self-healing: the controller retrains",
-            f"The controller sees the alert and runs the retraining pipeline "
-            f"(executor: {self.args.executor}): warm start from the champion, new labeled data "
-            "plus rehearsal of old data, evaluation against the champion, promotion gate, "
-            "and a hot-swap of the gateway if the new version wins.",
+            "The controller sees the alert and runs the retraining pipeline: warm start from "
+            "the champion, new labeled data plus rehearsal of old data, evaluation against the "
+            "champion, promotion gate, and a hot-swap of the gateway if the new version wins.",
         )
         before = get(f"{self.gw}/models")["live"].get(task)
-        cmd = [sys.executable, "-m", "adaptos.retraining.controller", "--once",
-               "--executor", self.args.executor, "--ignore-cooldown"]  # fmt: skip
+        cmd = [sys.executable, "-m", "adaptos.retraining.controller", "--once", "--ignore-cooldown"]
         env = {**os.environ, "PYTHONUTF8": "1", "MLFLOW_DISABLE_AGENT_HINT": "1"}
         code = subprocess.call(cmd, cwd=ROOT, env=env)
         after = get(f"{self.gw}/models")["live"].get(task)
@@ -200,7 +198,6 @@ class Demo:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--task", default="sql", choices=["sql", "summarize", "math"])
-    p.add_argument("--executor", default="local", choices=["local", "aws"])
     p.add_argument("--start-version", default="1", help="version to start the demo from")
     p.add_argument("--n-normal", type=int, default=30)
     p.add_argument("--n-drift", type=int, default=35)

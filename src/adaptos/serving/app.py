@@ -8,7 +8,7 @@ Run with:  uvicorn adaptos.serving.app:create_app --factory --port 8000
     GET  /monitoring        rolling-window quality, drift and alert status per adapter
     POST /admin/reload      hot-swap to the registry's current champions   (X-Admin-Token)
     POST /admin/rollback    move a model back to its previous version      (X-Admin-Token)
-    GET  /health /ready /info /metrics
+    GET  /health /ready /metrics
 """
 
 from __future__ import annotations
@@ -313,18 +313,6 @@ def create_app(
         if manager.error:
             body["error"] = manager.error
         return JSONResponse(status_code=200 if ok else 503, content=body)
-
-    @app.get("/info")
-    def info() -> dict:
-        return {
-            "version": __version__,
-            "base_model": config.base_model.name,
-            "backends": config.backends.model_dump(),
-            "adapters": {
-                name: {"description": a.description, "registered_model": a.registered_model}
-                for name, a in config.adapters.items()
-            },
-        }
 
     @app.get("/metrics")
     def metrics() -> Response:

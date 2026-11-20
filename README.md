@@ -8,7 +8,7 @@ adapter when it degrades.
 
 ```mermaid
 flowchart LR
-    data[Versioned data] --> train[LoRA / QLoRA training] --> reg[MLflow registry]
+    data[Versioned data] --> train[LoRA training] --> reg[MLflow registry]
     reg --> eval[Evaluation + gate] -->|champion| gw[Gateway: router + adapters]
     gw --> mon[Quality + drift monitoring]
     mon -->|alert| retrain[Retraining] --> reg
@@ -17,8 +17,7 @@ flowchart LR
 ## Stack
 
 PEFT (LoRA / QLoRA) · Transformers · MLflow · FastAPI · Postgres · Prometheus · Grafana · Docker ·
-GitHub Actions. Base model `Qwen/Qwen2.5-0.5B-Instruct`; serves on CPU, trains on CPU or a
-temporary AWS GPU.
+GitHub Actions. Base model `Qwen/Qwen2.5-0.5B-Instruct`.
 
 | Adapter | Dataset | Metric | Base model → adapter |
 |---|---|---|---|
@@ -32,7 +31,7 @@ When questions needing `COUNT`/`SUM` (never seen in training) reached the sql ad
 raised an alert. The controller then retrained, evaluated, gated and hot-swapped a new version
 without a restart:
 
-| | Before (v1) | After automatic retraining (v3) |
+| | Before (v1) | After automatic retraining |
 |---|---|---|
 | Golden / drift-slice execution match | 0.70 / 0.18 | **0.80 / 0.47** |
 | Same traffic: quality / drift / monitor | 0.78 / 1.86 / ALERT | **0.95 / 0.74 / ok** |
@@ -45,10 +44,10 @@ python -m venv .venv
 python tasks.py install
 python tasks.py up              # Postgres, MLflow, gateway, Prometheus, Grafana
 python tasks.py data            # versioned datasets -> MLflow
-python tasks.py train           # adapters -> MLflow registry (or scripts/aws_gpu_run.sh on a GPU)
+python tasks.py train           # adapters -> MLflow registry
 python tasks.py evaluate        # evaluation + promotion gate
 python tasks.py router          # router -> MLflow registry
-python scripts/demo.py          # guided end-to-end demo (add --executor aws to retrain on a GPU)
+python scripts/demo.py          # guided end-to-end demo
 ```
 
 | Service | URL |
@@ -60,18 +59,13 @@ python scripts/demo.py          # guided end-to-end demo (add --executor aws to 
 
 `python tasks.py` lists all tasks (`test`, `lint`, `controller`, `down`, ...).
 
-## Documentation
-
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): components, request flow, self-healing loop, registry, deployment
-- [docs/REPORT.md](docs/REPORT.md): design, measurements and results for every stage, limitations
-
 ## Structure
 
 ```
 configs/       base model, adapters, router, monitoring, retraining
 src/adaptos/   data, training, evaluation, registry, serving, monitoring, retraining
-scripts/       demo, traffic simulator, AWS GPU runner
+scripts/       demo, traffic simulator
 docker/        Dockerfiles
 infra/         Postgres, Prometheus (alert rules), Grafana (dashboard)
-tests/         130 offline tests (CI on every push)
+tests/         offline tests (CI on every push)
 ```
