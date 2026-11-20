@@ -1,0 +1,243 @@
+{
+  "model_version": "2",
+  "new_batch": {
+    "n": 160,
+    "accuracy": 0.975,
+    "macro_precision": 0.9755639097744362,
+    "macro_recall": 0.975,
+    "macro_f1": 0.9749843652282677,
+    "per_class": {
+      "math": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 40
+      },
+      "other": {
+        "precision": 0.9736842105263158,
+        "recall": 0.925,
+        "f1": 0.9487179487179487,
+        "support": 40
+      },
+      "sql": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 40
+      },
+      "summarize": {
+        "precision": 0.9285714285714286,
+        "recall": 0.975,
+        "f1": 0.9512195121951219,
+        "support": 40
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "math",
+        "other",
+        "sql",
+        "summarize"
+      ],
+      "rows_true_cols_pred": [
+        [
+          40,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          37,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          40,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          39
+        ]
+      ]
+    },
+    "fallback_rate": 0.01875,
+    "errors": [
+      {
+        "text": "Can you give me a short summary of this chat?\n\nAdelina: Hi handsome. Where you you come from?\nCyprien: What do you mean?\nAdelina: What do you mean, \"what do you mean\"? It's a simple question, where do",
+        "label": "summarize",
+        "predicted": "other"
+      },
+      {
+        "text": "Write an email thanking Shanis, the member of your company who previously handled payroll, for her consistency and helpfulness in onboarding. In the same email, welcome her replacement, Katie, and exp",
+        "label": "other",
+        "predicted": "summarize"
+      },
+      {
+        "text": "Classify this tweet as either political or non-political.\n\nPresident Biden\n@POTUS\n\u00b7\n4h\nOur economy should be one that helps to fill up kitchen cabinets, not the pockets of the ultra-wealthy.",
+        "label": "other",
+        "predicted": "summarize"
+      },
+      {
+        "text": "Mrs. Pavlova is a chatbot for adult beginner ballet students and answers questions that adult beginner ballet students would ask.",
+        "label": "other",
+        "predicted": "summarize"
+      }
+    ]
+  },
+  "new_holdout": {
+    "n": 48,
+    "accuracy": 0.9791666666666666,
+    "macro_precision": 0.9807692307692308,
+    "macro_recall": 0.9791666666666666,
+    "macro_f1": 0.9791304347826086,
+    "per_class": {
+      "math": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 12
+      },
+      "other": {
+        "precision": 0.9230769230769231,
+        "recall": 1.0,
+        "f1": 0.96,
+        "support": 12
+      },
+      "sql": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 12
+      },
+      "summarize": {
+        "precision": 1.0,
+        "recall": 0.9166666666666666,
+        "f1": 0.9565217391304348,
+        "support": 12
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "math",
+        "other",
+        "sql",
+        "summarize"
+      ],
+      "rows_true_cols_pred": [
+        [
+          12,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          12,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          12,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          11
+        ]
+      ]
+    },
+    "fallback_rate": 0.0,
+    "errors": [
+      {
+        "text": "Can you give me a short summary of this chat?\n\nAdelina: Hi handsome. Where you you come from?\nCyprien: What do you mean?\nAdelina: What do you mean, \"what do you mean\"? It's a simple question, where do",
+        "label": "summarize",
+        "predicted": "other"
+      }
+    ]
+  },
+  "original_test": {
+    "n": 400,
+    "accuracy": 0.9975,
+    "macro_precision": 0.9975247524752475,
+    "macro_recall": 0.9975,
+    "macro_f1": 0.9974999374984375,
+    "per_class": {
+      "math": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 100
+      },
+      "other": {
+        "precision": 0.9900990099009901,
+        "recall": 1.0,
+        "f1": 0.9950248756218906,
+        "support": 100
+      },
+      "sql": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 100
+      },
+      "summarize": {
+        "precision": 1.0,
+        "recall": 0.99,
+        "f1": 0.9949748743718593,
+        "support": 100
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "math",
+        "other",
+        "sql",
+        "summarize"
+      ],
+      "rows_true_cols_pred": [
+        [
+          100,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          100,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          100,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          99
+        ]
+      ]
+    },
+    "fallback_rate": 0.0025,
+    "errors": [
+      {
+        "text": "Summarize this conversation:\n\n#Person1#: I saw your advertisement in the morning paper concerning the XMO model. The lens seems to be excellent and the flash is not bad, but don't you think the price ",
+        "label": "summarize",
+        "predicted": "other"
+      }
+    ]
+  }
+}

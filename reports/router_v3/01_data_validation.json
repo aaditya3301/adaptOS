@@ -1,0 +1,104 @@
+{
+  "round": 2,
+  "sources": {
+    "math": {
+      "source": "ChilleD/SVAMP",
+      "revision": "5e0bf1e5e7c0e9c4bc39180d224f41f3f801b7ef",
+      "raw_rows": 300,
+      "required_columns": [
+        "ID",
+        "Body",
+        "Question"
+      ],
+      "missing_columns": [],
+      "missing_values_per_column": {
+        "ID": 0,
+        "Body": 0,
+        "Question": 0
+      },
+      "rows_with_missing_values": 0,
+      "duplicate_ids": 0,
+      "duplicate_texts": 0,
+      "overlap_with_existing_data": 0,
+      "clean_rows": 300
+    },
+    "sql": {
+      "source": "gretelai/synthetic_text_to_sql",
+      "revision": "740ab236e64503fba51be1101df7a1be83bf455d",
+      "raw_rows": 5851,
+      "required_columns": [
+        "id",
+        "sql_context",
+        "sql_prompt"
+      ],
+      "missing_columns": [],
+      "missing_values_per_column": {
+        "id": 0,
+        "sql_context": 0,
+        "sql_prompt": 0
+      },
+      "rows_with_missing_values": 0,
+      "duplicate_ids": 0,
+      "duplicate_texts": 0,
+      "overlap_with_existing_data": 0,
+      "clean_rows": 5851
+    },
+    "summarize": {
+      "source": "knkarthick/samsum",
+      "revision": "6b929ff10edec703164e3ddb2e94aae058c9ab5f",
+      "raw_rows": 819,
+      "required_columns": [
+        "id",
+        "dialogue"
+      ],
+      "missing_columns": [],
+      "missing_values_per_column": {
+        "id": 0,
+        "dialogue": 0
+      },
+      "rows_with_missing_values": 0,
+      "duplicate_ids": 0,
+      "duplicate_texts": 0,
+      "overlap_with_existing_data": 0,
+      "clean_rows": 819
+    },
+    "other": {
+      "source": "HuggingFaceH4/no_robots",
+      "revision": "e6f9a4ac5c37faeb744ba9ecf0473184d7f8105b",
+      "raw_rows": 500,
+      "required_columns": [
+        "prompt_id",
+        "prompt",
+        "category"
+      ],
+      "missing_columns": [],
+      "excluded_by_category": 41,
+      "missing_values_per_column": {
+        "prompt_id": 0,
+        "prompt": 0,
+        "category": 0
+      },
+      "rows_with_missing_values": 0,
+      "duplicate_ids": 0,
+      "duplicate_texts": 0,
+      "overlap_with_existing_data": 0,
+      "clean_rows": 459
+    }
+  },
+  "batch_size": 160,
+  "target_distribution": {
+    "math": 40,
+    "other": 40,
+    "sql": 40,
+    "summarize": 40
+  },
+  "train_size": 112,
+  "holdout_size": 48,
+  "holdout_distribution": {
+    "math": 12,
+    "other": 12,
+    "sql": 12,
+    "summarize": 12
+  },
+  "batch_ids_sha256": "e1a14c2ee094"
+}
