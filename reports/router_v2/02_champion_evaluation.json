@@ -1,0 +1,268 @@
+{
+  "model_version": "1",
+  "new_batch": {
+    "n": 160,
+    "accuracy": 0.9625,
+    "macro_precision": 0.9633699633699633,
+    "macro_recall": 0.9624999999999999,
+    "macro_f1": 0.9627199753010188,
+    "per_class": {
+      "math": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 40
+      },
+      "other": {
+        "precision": 0.9047619047619048,
+        "recall": 0.95,
+        "f1": 0.926829268292683,
+        "support": 40
+      },
+      "sql": {
+        "precision": 1.0,
+        "recall": 0.975,
+        "f1": 0.9873417721518988,
+        "support": 40
+      },
+      "summarize": {
+        "precision": 0.9487179487179487,
+        "recall": 0.925,
+        "f1": 0.9367088607594937,
+        "support": 40
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "math",
+        "other",
+        "sql",
+        "summarize"
+      ],
+      "rows_true_cols_pred": [
+        [
+          40,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          38,
+          0,
+          2
+        ],
+        [
+          0,
+          1,
+          39,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          37
+        ]
+      ]
+    },
+    "fallback_rate": 0.01875,
+    "errors": [
+      {
+        "text": "CREATE TABLE unsuccessful_logins (id INT, login_country VARCHAR(20), system_target VARCHAR(5)); INSERT INTO unsuccessful_logins (id, login_country, system_target) VALUES (1, 'France', 'S009'), (2, 'Br",
+        "label": "sql",
+        "predicted": "other"
+      },
+      {
+        "text": "TL;DR of the following messages:\n\nParker: yo do you know anything 'bout the arrowverse\nJason: yea\nParker: do you know its all connected to the DC Universe\nJason: that wasn't really hard to know Park\nP",
+        "label": "summarize",
+        "predicted": "other"
+      },
+      {
+        "text": "Write a one-paragraph recap of this dialogue:\n\nHaley: I found this old photo on my computer - look how cute Bella was a kitten <3 <file_photo>\nJenny: awwwwwwwww\nTess: omg omg omg <3\nHaley: she was the",
+        "label": "summarize",
+        "predicted": "other"
+      },
+      {
+        "text": "TL;DR of the following messages:\n\nMazie: Me and mah girls are having a drink tonight.\nLee: Oh really? Where?\nMazie: Wouldn't you like to know...\nLee: Yes! So I can stay away!\nMazie: That's cold.\nLee: ",
+        "label": "summarize",
+        "predicted": "other"
+      },
+      {
+        "text": "I need to text my dad that I just got a flat tire and need his help. He might be angry so can you write it for me? A little funny and sound like I'm nervous and no more than 50 words. I'm his nineteen",
+        "label": "other",
+        "predicted": "summarize"
+      },
+      {
+        "text": "Rewrite this as though she's living in the future and visiting another planet instead of doing a hiking trail:\n\"My backpack weighs 31 pounds, and it barely fit into the trunk of Jen and Steve\u2019s Honda.",
+        "label": "other",
+        "predicted": "summarize"
+      }
+    ]
+  },
+  "new_holdout": {
+    "n": 48,
+    "accuracy": 0.9166666666666666,
+    "macro_precision": 0.9237012987012987,
+    "macro_recall": 0.9166666666666666,
+    "macro_f1": 0.9180602006688964,
+    "per_class": {
+      "math": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 12
+      },
+      "other": {
+        "precision": 0.7857142857142857,
+        "recall": 0.9166666666666666,
+        "f1": 0.8461538461538461,
+        "support": 12
+      },
+      "sql": {
+        "precision": 1.0,
+        "recall": 0.9166666666666666,
+        "f1": 0.9565217391304348,
+        "support": 12
+      },
+      "summarize": {
+        "precision": 0.9090909090909091,
+        "recall": 0.8333333333333334,
+        "f1": 0.8695652173913043,
+        "support": 12
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "math",
+        "other",
+        "sql",
+        "summarize"
+      ],
+      "rows_true_cols_pred": [
+        [
+          12,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          11,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          11,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          10
+        ]
+      ]
+    },
+    "fallback_rate": 0.041666666666666664,
+    "errors": [
+      {
+        "text": "CREATE TABLE unsuccessful_logins (id INT, login_country VARCHAR(20), system_target VARCHAR(5)); INSERT INTO unsuccessful_logins (id, login_country, system_target) VALUES (1, 'France', 'S009'), (2, 'Br",
+        "label": "sql",
+        "predicted": "other"
+      },
+      {
+        "text": "TL;DR of the following messages:\n\nParker: yo do you know anything 'bout the arrowverse\nJason: yea\nParker: do you know its all connected to the DC Universe\nJason: that wasn't really hard to know Park\nP",
+        "label": "summarize",
+        "predicted": "other"
+      },
+      {
+        "text": "Write a one-paragraph recap of this dialogue:\n\nHaley: I found this old photo on my computer - look how cute Bella was a kitten <3 <file_photo>\nJenny: awwwwwwwww\nTess: omg omg omg <3\nHaley: she was the",
+        "label": "summarize",
+        "predicted": "other"
+      },
+      {
+        "text": "I need to text my dad that I just got a flat tire and need his help. He might be angry so can you write it for me? A little funny and sound like I'm nervous and no more than 50 words. I'm his nineteen",
+        "label": "other",
+        "predicted": "summarize"
+      }
+    ]
+  },
+  "original_test": {
+    "n": 400,
+    "accuracy": 0.9975,
+    "macro_precision": 0.9975247524752475,
+    "macro_recall": 0.9975,
+    "macro_f1": 0.9974999374984375,
+    "per_class": {
+      "math": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 100
+      },
+      "other": {
+        "precision": 0.9900990099009901,
+        "recall": 1.0,
+        "f1": 0.9950248756218906,
+        "support": 100
+      },
+      "sql": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 100
+      },
+      "summarize": {
+        "precision": 1.0,
+        "recall": 0.99,
+        "f1": 0.9949748743718593,
+        "support": 100
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "math",
+        "other",
+        "sql",
+        "summarize"
+      ],
+      "rows_true_cols_pred": [
+        [
+          100,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          100,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          100,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          99
+        ]
+      ]
+    },
+    "fallback_rate": 0.0025,
+    "errors": [
+      {
+        "text": "Summarize this conversation:\n\n#Person1#: I saw your advertisement in the morning paper concerning the XMO model. The lens seems to be excellent and the flash is not bad, but don't you think the price ",
+        "label": "summarize",
+        "predicted": "other"
+      }
+    ]
+  }
+}

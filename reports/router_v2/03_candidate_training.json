@@ -1,0 +1,24 @@
+{
+  "mlflow_run_id": "d31ae9005bc64319a2af8b6d7e705306",
+  "mlflow_experiment": "adaptos-router",
+  "registered_model": "adaptos-router",
+  "registered_version": "2",
+  "candidate_dir": "artifacts/router_candidates/round1-6db75ae812fc",
+  "router_dataset_version": "6db75ae812fc",
+  "n_train_original": 3200,
+  "n_train_earlier_batches": 0,
+  "n_train_this_batch": 112,
+  "n_train_total": 3312,
+  "train_distribution": {
+    "math": 828,
+    "other": 828,
+    "sql": 828,
+    "summarize": 828
+  },
+  "best_C": 10.0,
+  "c_scores_on_original_eval": {
+    "0.1": 0.99125,
+    "1.0": 0.9925,
+    "10.0": 0.99375
+  }
+}

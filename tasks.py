@@ -36,6 +36,19 @@ TASKS: dict[str, tuple[str, list[list[str]]]] = {
         "Train, evaluate and register the request router",
         [[PY, "-m", "adaptos.training.train_router"]],
     ),
+    "batch-retrain": (
+        "Evaluate, retrain and gate the router on new batch ROUND (env), e.g. ROUND=1",
+        [
+            [
+                PY,
+                "-m",
+                "adaptos.retraining.batch_retrain",
+                "--round",
+                os.environ.get("ROUND", "1"),
+                "--promote",
+            ]
+        ],
+    ),
     "controller": (
         "Watch adapter health and retrain automatically on alerts",
         [[PY, "-m", "adaptos.retraining.controller"]],

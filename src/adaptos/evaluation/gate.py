@@ -52,3 +52,76 @@ def decide(
     return GateDecision(
         False, f"no {m} improvement of at least {cfg.promotion_min_delta} over the champion"
     )
+
+
+# ------------------------------------------------------------------ router (classifier) gate
+@dataclass(frozen=True)
+class RouterGateConfig:
+    """Thresholds for the router's champion/challenger gate (configs/new_batch.yaml)."""
+
+    primary_metric: str = "macro_f1"
+    min_score: float = 0.95
+    max_regression: float = 0.005
+    min_improvement: float = 0.01
+
+
+@dataclass(frozen=True)
+class RouterGateCheck:
+    name: str
+    passed: bool
+    detail: str
+
+
+@dataclass(frozen=True)
+class RouterGateDecision:
+    eligible: bool  # True -> candidate may replace the champion
+    reason: str
+    checks: tuple[RouterGateCheck, ...]
+
+
+def decide_router(
+    cfg: RouterGateConfig,
+    candidate: dict[str, float],
+    champion: dict[str, float],
+) -> RouterGateDecision:
+    """Champion/challenger decision for a retrained router.
+
+    ``candidate`` / ``champion`` map split name to the primary metric:
+      'original_test'  the router's original test set (guards against forgetting)
+      'new_holdout'    the held-out part of the new batch (neither model trained on it)
+    All three checks must pass:
+      1. floor       candidate original_test >= ``min_score``
+      2. no forget   candidate original_test >= champion original_test - ``max_regression``
+      3. improves    candidate new_holdout   >= champion new_holdout + ``min_improvement``
+    Otherwise the champion is kept.
+    """
+    m = cfg.primary_metric
+    c_test, c_new = candidate["original_test"], candidate["new_holdout"]
+    k_test, k_new = champion["original_test"], champion["new_holdout"]
+    checks = (
+        RouterGateCheck(
+            "floor",
+            c_test >= cfg.min_score,
+            f"candidate original_test {m} {c_test:.4f} >= {cfg.min_score}",
+        ),
+        RouterGateCheck(
+            "no_regression",
+            c_test >= k_test - cfg.max_regression,
+            f"candidate original_test {m} {c_test:.4f} >= champion {k_test:.4f} "
+            f"- {cfg.max_regression}",
+        ),
+        RouterGateCheck(
+            "improvement",
+            c_new >= k_new + cfg.min_improvement,
+            f"candidate new_holdout {m} {c_new:.4f} >= champion {k_new:.4f} "
+            f"+ {cfg.min_improvement}",
+        ),
+    )
+    failed = [c for c in checks if not c.passed]
+    if not failed:
+        return RouterGateDecision(
+            True, f"eligible: new_holdout {m} {k_new:.4f} -> {c_new:.4f}, no regression", checks
+        )
+    return RouterGateDecision(
+        False, "champion retained: failed " + ", ".join(c.name for c in failed), checks
+    )

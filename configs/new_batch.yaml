@@ -1,0 +1,63 @@
+# Incoming labelled batches used to re-evaluate and retrain the request router.
+#
+#   python -m adaptos.retraining.batch_retrain --round 1 [--promote]
+#
+# Scenario: the router is in production. New requests keep arriving, and each one has a known
+# label (which adapter should have answered it). They come from sources the router never saw
+# in training, so its quality may drop. Each round takes a fresh, disjoint batch from them.
+#
+# Kept small on purpose (CPU only, a few minutes per round): only the small *test* file of
+# each source is downloaded (~3 MB in total), and a round uses `per_class` examples per label.
+
+raw_dir: data/new_batches/raw   # downloaded files (gitignored, like the rest of data/)
+reports_dir: reports            # machine-readable evidence per router version (committed)
+docs_dir: docs/reports          # human-readable report per router version (committed)
+
+batch:
+  per_class: 40          # examples per label in one round -> 160 per batch
+  holdout_fraction: 0.3  # part of each batch held out for the gate, never trained on
+  seed: 42
+
+# One source per router label. Revisions are pinned so every round is reproducible.
+sources:
+  math:
+    hf_id: ChilleD/SVAMP                     # arithmetic word problems (vs GSM8K in training)
+    revision: 5e0bf1e5e7c0e9c4bc39180d224f41f3f801b7ef
+    file: data/test-00000-of-00001.parquet
+    id_column: ID
+    required_columns: [ID, Body, Question]
+  sql:
+    hf_id: gretelai/synthetic_text_to_sql     # schema + INSERT rows (vs bare CREATE TABLE)
+    revision: 740ab236e64503fba51be1101df7a1be83bf455d
+    file: synthetic_text_to_sql_test.snappy.parquet
+    id_column: id
+    required_columns: [id, sql_context, sql_prompt]
+  summarize:
+    hf_id: knkarthick/samsum                  # chat-app dialogues (vs #Person1# transcripts)
+    revision: 6b929ff10edec703164e3ddb2e94aae058c9ab5f
+    file: test.csv
+    id_column: id
+    required_columns: [id, dialogue]
+  other:
+    hf_id: HuggingFaceH4/no_robots            # general requests (vs Dolly-15k)
+    revision: e6f9a4ac5c37faeb744ba9ecf0473184d7f8105b
+    file: data/test-00000-of-00001.parquet
+    id_column: prompt_id
+    required_columns: [prompt_id, prompt, category]
+    exclude_categories: [Summarize, Coding]   # these belong to the summarize / sql adapters
+
+# Real users do not all type the exact training prefix, so incoming summary requests use a mix
+# of phrasings (picked deterministically per example).
+summarize_instructions:
+  - "Summarize this conversation:"
+  - "Can you give me a short summary of this chat?"
+  - "TL;DR of the following messages:"
+  - "What is this conversation about? Keep it brief."
+  - "Write a one-paragraph recap of this dialogue:"
+
+# Champion/challenger quality gate (see docs/ASSESSMENT_REPORT.md for why macro-F1).
+gate:
+  primary_metric: macro_f1
+  min_score: 0.95          # candidate macro-F1 on the original test set must reach this floor
+  max_regression: 0.005    # ... and may not drop more than this below the champion there
+  min_improvement: 0.01    # it must beat the champion on the held-out new data by this much
