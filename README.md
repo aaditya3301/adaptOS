@@ -6,7 +6,9 @@ AdaptOS serves one base LLM with task-specific **LoRA adapters**. A **router** s
 
 **Stack:** PEFT (LoRA / QLoRA) · Hugging Face Transformers · MLflow 3 · FastAPI · PostgreSQL · Prometheus · Grafana · Docker Compose · GitHub Actions
 
-**Other docs:** [OVERVIEW.md](OVERVIEW.md) (plain-language summary) · [docs/MANUAL_WALKTHROUGH.md](docs/MANUAL_WALKTHROUGH.md) (live presentation) · [docs/SETUP_NEW_LAPTOP.md](docs/SETUP_NEW_LAPTOP.md) (installation on a new machine)
+**Live demo on AWS:** [docs/LIVE_WALKTHROUGH.md](docs/LIVE_WALKTHROUGH.md) (all live links + step-by-step tour, temporary deployment)
+
+**Other docs:** [OVERVIEW.md](OVERVIEW.md) (plain-language summary) · [docs/MANUAL_WALKTHROUGH.md](docs/MANUAL_WALKTHROUGH.md) (local presentation) · [docs/SETUP_NEW_LAPTOP.md](docs/SETUP_NEW_LAPTOP.md) (installation on a new machine)
 
 ---
 
