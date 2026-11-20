@@ -6,6 +6,8 @@ adapter when it degrades.
 
 **Pipeline:** fine-tuning → MLflow versioning → evaluation → deployment → monitoring → retraining
 
+New here? Start with the plain-language [OVERVIEW.md](OVERVIEW.md).
+
 ```mermaid
 flowchart LR
     data[Versioned data] --> train[LoRA training] --> reg[MLflow registry]
